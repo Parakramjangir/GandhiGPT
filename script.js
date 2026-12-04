@@ -11,7 +11,7 @@ let isGenerating = false;
 
 // Update character counter and textarea height.
 function updateCount() {
-  charCount.textContent = `${input.value.length} / 500`;
+  charCount.textContent = input.value.length;
 
   input.style.height = 'auto';
   input.style.height = `${Math.min(input.scrollHeight, 100)}px`;
