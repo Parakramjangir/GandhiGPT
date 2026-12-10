@@ -5,12 +5,17 @@ const input = document.getElementById('promptInput');
 const chatBody = document.getElementById('chatBody');
 const clearButton = document.getElementById('clearButton');
 const charCount = document.getElementById('charCount');
+const charCounter = document.getElementById('charCounter');
+
+// The model only sees this many trailing characters of the prompt.
+const CONTEXT_LENGTH = 32;
 
 let isGenerating = false;
 
 // Update character counter and textarea height.
 function updateCount() {
   charCount.textContent = input.value.length;
+  charCounter.classList.toggle('over-context', input.value.length > CONTEXT_LENGTH);
 
   input.style.height = 'auto';
   input.style.height = `${Math.min(input.scrollHeight, 100)}px`;
@@ -249,6 +254,10 @@ clearButton.addEventListener('click', () => {
   `;
 
   attachSuggestionHandlers(chatBody);
+
+  // Also reset the prompt box, character counter and textarea height.
+  input.value = '';
+  updateCount();
 });
 
 
