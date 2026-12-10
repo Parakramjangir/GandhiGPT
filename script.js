@@ -25,6 +25,13 @@ input.addEventListener('input', updateCount);
 
 // Enter sends prompt; Shift + Enter creates a new line
 input.addEventListener('keydown', (event) => {
+  // Enter pressed while confirming an IME composition (Hindi, Japanese,
+  // Chinese, Korean, etc.) should not submit. keyCode 229 covers browsers
+  // that fire the keydown after compositionend.
+  if (event.isComposing || event.keyCode === 229) {
+    return;
+  }
+
   if (event.key === 'Enter' && !event.shiftKey) {
     event.preventDefault();
     form.requestSubmit();
