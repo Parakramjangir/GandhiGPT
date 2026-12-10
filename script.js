@@ -107,6 +107,20 @@ function addAssistantMessage(labelText, messageText) {
   };
 }
 
+// Make unsupported characters readable (whitespace would otherwise look blank).
+function describeCharacter(char) {
+  if (char === ' ') return 'space';
+  if (char === '\n') return 'newline';
+  if (char === '\t') return 'tab';
+
+  if (/\s/.test(char)) {
+    const hex = char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+    return `U+${hex}`;
+  }
+
+  return char;
+}
+
 // Send prompt to the actual GandhiGPT model
 async function generateText(prompt) {
   const message = addAssistantMessage(
@@ -139,9 +153,18 @@ async function generateText(prompt) {
     }
 
     if (!response.ok) {
-      throw new Error(
+      const requestError = new Error(
         data.error || `Server error: ${response.status}`
       );
+
+      // 400 means the prompt itself was rejected, not a connection problem.
+      requestError.isInvalidPrompt = response.status === 400;
+
+      if (Array.isArray(data.unsupported_characters)) {
+        requestError.unsupportedCharacters = data.unsupported_characters;
+      }
+
+      throw requestError;
     }
 
     if (
@@ -160,10 +183,33 @@ async function generateText(prompt) {
     message.paragraph.textContent = data.text;
 
   } catch (error) {
-    message.label.textContent = 'CONNECTION ERROR';
+    if (error.isInvalidPrompt) {
+      message.label.textContent = 'INVALID PROMPT';
 
-    message.paragraph.textContent =
-      `${error.message} If the server has been idle, wait a little and try again.`;
+      const characters = error.unsupportedCharacters || [];
+      const MAX_SHOWN = 20;
+
+      if (characters.length > 0) {
+        const shown = characters
+          .slice(0, MAX_SHOWN)
+          .map(describeCharacter)
+          .join('  ');
+
+        const extra = characters.length > MAX_SHOWN
+          ? ` …and ${characters.length - MAX_SHOWN} more`
+          : '';
+
+        message.paragraph.textContent =
+          `${error.message} Please remove these and try again: ${shown}${extra}`;
+      } else {
+        message.paragraph.textContent = error.message;
+      }
+    } else {
+      message.label.textContent = 'CONNECTION ERROR';
+
+      message.paragraph.textContent =
+        `${error.message} If the server has been idle, wait a little and try again.`;
+    }
 
     message.wrapper.classList.add('error-message');
   }
