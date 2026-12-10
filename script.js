@@ -1,4 +1,3 @@
-
 const API_URL = 'https://gandhigpt-api.onrender.com';
 
 const form = document.getElementById('promptForm');
@@ -369,7 +368,6 @@ document.addEventListener("DOMContentLoaded", () => {
 (() => {
   const heroArt = document.querySelector(".hero-art");
   const artCard = document.querySelector(".art-card");
-  const seal = document.querySelector(".floating-seal");
   const ambientOne = document.querySelector(".ambient-one");
   const ambientTwo = document.querySelector(".ambient-two");
 
@@ -427,19 +425,6 @@ document.addEventListener("DOMContentLoaded", () => {
       "--rotate-x",
       `${-currentY * 5}deg`
     );
-
-    // Floating seal moves in the opposite direction
-    if (seal) {
-      seal.style.setProperty(
-        "--seal-x",
-        `${currentX * -10}px`
-      );
-
-      seal.style.setProperty(
-        "--seal-y",
-        `${currentY * -10}px`
-      );
-    }
 
     // Background parallax
     const scroll = Math.min(scrollPosition, 800);
