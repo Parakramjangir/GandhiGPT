@@ -638,3 +638,21 @@ body {
 #charCount {
     font-variant-numeric: tabular-nums;
 }
+
+/* =========================================
+   KEYBOARD FOCUS (:focus-visible)
+========================================= */
+
+/* Clear ring on every interactive element; --saffron has a value in both themes */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 3px;
+}
+
+/* The textarea has no outline of its own (outline: none), so ring the whole composer */
+.composer:has(textarea:focus-visible) {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+}
